@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-06
+
+### Added
+
+- Bluetooth connectivity, for the Marketplace's connectivity filter.
+
 ## [0.5.1] - 2026-11-27
 
 ### Added
@@ -79,7 +85,8 @@ First release, for the Vitafit VT701 body fat scale.
 - Bluetooth discovery, plus manual setup.
 - Works with ESPHome Bluetooth proxies.
 
-[Unreleased]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.3.0...v0.4.0
