@@ -9,6 +9,7 @@
   "categories": ["health_wellbeing"],
   "codeowners": ["@jamesmyatt"],
   "config_flow": true,
+  "connectivity": ["bluetooth"],
   "dependencies": ["bluetooth_adapters"],
   "documentation": "https://github.com/jamesmyatt/ha-vitafit-ble",
   "integration_type": "device",
@@ -16,5 +17,5 @@
   "issue_tracker": "https://github.com/jamesmyatt/ha-vitafit-ble/issues",
   "loggers": ["vitafit_ble"],
   "requirements": ["vitafit-ble==0.6.0"],
-  "version": "0.5.1"
+  "version": "0.5.2"
 }
