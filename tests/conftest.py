@@ -6,6 +6,8 @@ from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
 
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.syrupy import HomeAssistantSnapshotExtension
+from syrupy.assertion import SnapshotAssertion
 from vitafit_ble.protocol import start_commands
 
 from homeassistant.core import HomeAssistant
@@ -73,6 +75,17 @@ async def enable_bluetooth(
     yield
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
+
+
+@pytest.fixture
+def snapshot(snapshot: SnapshotAssertion) -> SnapshotAssertion:
+    """Use Home Assistant's snapshot extension, which reads tests/snapshots.
+
+    Syrupy and the test harness both have a ``snapshot`` fixture, and which one
+    wins depends on the order pytest loads them, so this one, which beats both,
+    fixes it.
+    """
+    return snapshot.use_extension(HomeAssistantSnapshotExtension)
 
 
 @pytest.fixture
