@@ -23,7 +23,8 @@ from homeassistant.util import dt as dt_util
 from . import ADDRESS, inject_service_info, make_service_info
 from .conftest import FakeScaleClient
 
-ISSUE_ID = no_connectable_issue_id(ADDRESS)
+ENTRY_ID = "01KVITAFITENTRY"
+ISSUE_ID = no_connectable_issue_id(ENTRY_ID)
 COORDINATOR = "custom_components.vitafit_ble.coordinator"
 CONNECTABLE_DEVICE = BLEDevice(ADDRESS, "Vitafit Body Fat", {})
 
@@ -63,7 +64,7 @@ def create_issue() -> Generator[MagicMock]:
 
 async def _async_setup(hass: HomeAssistant) -> MockConfigEntry:
     entry = MockConfigEntry(
-        domain=DOMAIN, unique_id=ADDRESS, title="Vitafit VT701 AA60"
+        domain=DOMAIN, entry_id=ENTRY_ID, unique_id=ADDRESS, title="Vitafit VT701 AA60"
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -126,6 +127,7 @@ async def test_issue_raised_after_grace_period(
     mock_scale.disconnect.assert_not_awaited()
     issue = issue_registry.async_get_issue(DOMAIN, ISSUE_ID)
     assert issue is not None
+    assert ADDRESS not in issue.issue_id
     assert issue.translation_key == "no_connectable_scanner"
     assert issue.severity is ir.IssueSeverity.WARNING
     assert not issue.is_fixable

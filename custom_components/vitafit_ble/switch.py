@@ -3,7 +3,7 @@
 from typing import Any, override
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
-from homeassistant.const import STATE_ON, EntityCategory
+from homeassistant.const import STATE_OFF, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import CONNECTION_BLUETOOTH, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -37,9 +37,9 @@ async def async_setup_entry(
 class VitafitWeightOnlySwitch(RestoreEntity, SwitchEntity):
     """Select the scale's weight-only mode, which passes no current.
 
-    The scale's mode can't be read back, so the state is restored after a
-    restart. A change applies at the next weigh-in, and the scale keeps the mode
-    for later weigh-ins without Home Assistant.
+    On by default. The scale's mode can't be read back, so the state is restored
+    after a restart. A change applies at the next weigh-in, and the scale keeps
+    the mode for later weigh-ins without Home Assistant.
     """
 
     _attr_has_entity_name = True
@@ -62,10 +62,10 @@ class VitafitWeightOnlySwitch(RestoreEntity, SwitchEntity):
 
     @override
     async def async_added_to_hass(self) -> None:
-        """Restore the last state."""
+        """Restore the last state; on if there is none."""
         await super().async_added_to_hass()
         state = await self.async_get_last_state()
-        self._set(is_on=state is not None and state.state == STATE_ON)
+        self._set(is_on=state is None or state.state != STATE_OFF)
 
     @override
     async def async_turn_on(self, **kwargs: Any) -> None:

@@ -43,9 +43,12 @@ NO_CONNECTABLE_GRACE = 5.0
 TROUBLESHOOTING_URL = "https://github.com/jamesmyatt/ha-vitafit-ble#troubleshooting"
 
 
-def no_connectable_issue_id(address: str) -> str:
-    """Return the ID of the repair issue for the scale at ``address``."""
-    return f"{ISSUE_NO_CONNECTABLE_SCANNER}_{address}"
+def no_connectable_issue_id(entry_id: str) -> str:
+    """Return the ID of the repair issue for the scale's config entry.
+
+    Not the scale's address: diagnostics include issue IDs, unredacted.
+    """
+    return f"{ISSUE_NO_CONNECTABLE_SCANNER}_{entry_id}"
 
 
 type VitafitDataUpdate = PassiveBluetoothDataUpdate[float | None]
@@ -81,9 +84,10 @@ class VitafitActiveBluetoothProcessorCoordinator(
         """Initialize the Vitafit Bluetooth processor coordinator."""
         address = entry.unique_id
         assert address is not None
-        self.weight_only = False
+        self.weight_only = True
         self.polling = False
         self._name = entry.title
+        self._no_connectable_issue_id = no_connectable_issue_id(entry.entry_id)
         self._no_connectable_issue = False
         self._unreachable_since: float | None = None
         self.poll_failed = False
@@ -190,7 +194,7 @@ class VitafitActiveBluetoothProcessorCoordinator(
         self._unreachable_since = None
         self._no_connectable_issue = False
         # Unconditional, as the issue outlives a reload of the integration.
-        ir.async_delete_issue(self.hass, DOMAIN, no_connectable_issue_id(self.address))
+        ir.async_delete_issue(self.hass, DOMAIN, self._no_connectable_issue_id)
         return True
 
     @callback
@@ -202,7 +206,7 @@ class VitafitActiveBluetoothProcessorCoordinator(
         ir.async_create_issue(
             self.hass,
             DOMAIN,
-            no_connectable_issue_id(self.address),
+            self._no_connectable_issue_id,
             is_fixable=False,
             severity=ir.IssueSeverity.WARNING,
             learn_more_url=TROUBLESHOOTING_URL,

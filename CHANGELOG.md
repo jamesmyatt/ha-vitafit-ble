@@ -8,6 +8,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-11
+
+### Added
+
+- Available from the Marketplace's default catalog.
+
+### Changed
+
+- **Behaviour change:** weight-only mode is now "on" by default for new scales, since this is safer. Existing scales keep their setting.
+- README: improved documentation of weight-only mode and of when Home Assistant reads a weigh-in.
+- Diagnostics redact the scale's address, name and manufacturer data, and the address of the adapter or proxy that heard it.
+- The repair issue's ID uses the config entry ID instead of the scale's address, so diagnostics don't include the address.
+
 ## [0.5.2] - 2026-12-06
 
 ### Added
@@ -85,7 +98,8 @@ First release, for the Vitafit VT701 body fat scale.
 - Bluetooth discovery, plus manual setup.
 - Works with ESPHome Bluetooth proxies.
 
-[Unreleased]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.4.0...v0.5.0

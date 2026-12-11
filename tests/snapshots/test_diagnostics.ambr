@@ -1,0 +1,38 @@
+# serializer version: 1
+# name: test_diagnostics
+  dict({
+    'entry': dict({
+      'data': dict({
+      }),
+      'disabled_by': None,
+      'discovery_keys': '**REDACTED**',
+      'domain': 'vitafit_ble',
+      'minor_version': 1,
+      'options': dict({
+      }),
+      'pref_disable_new_entities': False,
+      'pref_disable_polling': False,
+      'source': 'user',
+      'subentries': list([
+      ]),
+      'title': '**REDACTED**',
+      'unique_id': '**REDACTED**',
+      'version': 1,
+    }),
+    'last_poll_successful': True,
+    'poll_failed': False,
+    'polling': False,
+    'service_info': dict({
+      'connectable': True,
+      'manufacturer_data': '**REDACTED**',
+      'name': '**REDACTED**',
+      'rssi': -60,
+      'service_data': dict({
+      }),
+      'service_uuids': list([
+      ]),
+      'source': '**REDACTED**',
+    }),
+    'weight_only': True,
+  })
+# ---
