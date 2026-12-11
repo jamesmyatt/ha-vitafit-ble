@@ -33,5 +33,4 @@ async def async_unload_entry(hass: HomeAssistant, entry: VitafitConfigEntry) -> 
 
 async def async_remove_entry(hass: HomeAssistant, entry: VitafitConfigEntry) -> None:
     """Remove the scale's repair issue with its config entry."""
-    assert entry.unique_id is not None
-    ir.async_delete_issue(hass, DOMAIN, no_connectable_issue_id(entry.unique_id))
+    ir.async_delete_issue(hass, DOMAIN, no_connectable_issue_id(entry.entry_id))

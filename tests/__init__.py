@@ -12,13 +12,22 @@ from homeassistant.components.bluetooth import (
 from homeassistant.core import HomeAssistant
 
 ADDRESS = "F8:8F:C8:14:AA:60"
+# The scale's manufacturer data: a fixed prefix, then its address. Its company ID
+# is the one core kegtron matches, so the Bluetooth manager would start a kegtron
+# flow; tests that use it patch discovery flows out.
+MANUFACTURER_DATA = {
+    0xFFFF: bytes.fromhex("0126000100000026") + bytes.fromhex(ADDRESS.replace(":", ""))
+}
 
 
-def make_service_info(name: str = "Vitafit Body Fat") -> BluetoothServiceInfoBleak:
+def make_service_info(
+    name: str = "Vitafit Body Fat", manufacturer_data: dict[int, bytes] | None = None
+) -> BluetoothServiceInfoBleak:
     """Return a connectable advertisement from the scale."""
+    manufacturer_data = manufacturer_data or {}
     advertisement = AdvertisementData(
         local_name=name,
-        manufacturer_data={},
+        manufacturer_data=manufacturer_data,
         service_data={},
         service_uuids=[],
         rssi=-60,
@@ -29,7 +38,7 @@ def make_service_info(name: str = "Vitafit Body Fat") -> BluetoothServiceInfoBle
         name=name,
         address=ADDRESS,
         rssi=-60,
-        manufacturer_data={},
+        manufacturer_data=manufacturer_data,
         service_data={},
         service_uuids=[],
         source=SOURCE_LOCAL,

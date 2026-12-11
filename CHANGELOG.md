@@ -12,6 +12,8 @@ and this project adheres to
 
 - **Behaviour change:** weight-only mode is now "on" by default for new scales, since this is safer. Existing scales keep their setting.
 - README: improved documentation of weight-only mode and of when Home Assistant reads a weigh-in.
+- Diagnostics redact the scale's address, name and manufacturer data, and the address of the adapter or proxy that heard it.
+- The repair issue's ID uses the config entry ID instead of the scale's address, so diagnostics don't include the address.
 
 ## [0.5.2] - 2026-12-06
 
