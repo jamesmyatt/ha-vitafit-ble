@@ -48,18 +48,12 @@ The **Weight-only mode** switch (under the device's configuration entities) does
 
 ## Installation
 
-### Marketplace
-
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jamesmyatt&repository=ha-vitafit-ble&category=integration)
 
-1. Select the button to open this repository in your Home Assistant's Marketplace, and add it as a custom repository. This needs a GitHub connection.
-2. Install **Vitafit**.
+In the Marketplace of your Home Assistant, search for **Vitafit** and install **Vitafit**.
 
-The Marketplace needs Home Assistant 2026.11 or later. On 2026.9 or 2026.10, install manually.
-
-### Manual
-
-Copy `custom_components/vitafit_ble` into your `config/custom_components` folder, then restart Home Assistant.
+The Marketplace needs Home Assistant 2026.11 or later.
+For earlier versions, use [HACS](https://www.hacs.xyz/) or install manually in `custom_components`.
 
 <!-- ha-marketplace:exclude-end -->
 
@@ -126,7 +120,7 @@ template:
 
 ## Removal
 
-**Settings → Devices & services → Vitafit → ⋮ → Delete**, then remove **Vitafit** in **Settings → Marketplace**, or delete the `custom_components/vitafit_ble` folder.
+**Settings → Devices & services → Vitafit → ⋮ → Delete**, then remove **Vitafit** in **Settings → Marketplace**.
 
 ## Acknowledgements
 
