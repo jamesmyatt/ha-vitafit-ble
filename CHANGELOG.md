@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-11
+
 ### Changed
 
 - **Behaviour change:** weight-only mode is now "on" by default for new scales, since this is safer. Existing scales keep their setting.
@@ -92,7 +94,8 @@ First release, for the Vitafit VT701 body fat scale.
 - Bluetooth discovery, plus manual setup.
 - Works with ESPHome Bluetooth proxies.
 
-[Unreleased]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/jamesmyatt/ha-vitafit-ble/compare/v0.4.0...v0.5.0
