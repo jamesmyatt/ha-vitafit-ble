@@ -34,7 +34,7 @@ async def test_diagnostics(
     await hass.async_block_till_done(wait_background_tasks=True)
 
     diagnostics = await get_diagnostics_for_config_entry(hass, hass_client, entry)
-    assert diagnostics["weight_only"] is False
+    assert diagnostics["weight_only"] is True
     assert diagnostics["polling"] is False
     assert diagnostics["last_poll_successful"] is True
     assert diagnostics["poll_failed"] is False

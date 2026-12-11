@@ -8,6 +8,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- **Behaviour change:** weight-only mode is now "on" by default for new scales, since this is safer. Existing scales keep their setting.
+- README: improved documentation of weight-only mode and of when Home Assistant reads a weigh-in.
+
 ## [0.5.2] - 2026-12-06
 
 ### Added

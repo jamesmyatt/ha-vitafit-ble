@@ -81,7 +81,7 @@ class VitafitActiveBluetoothProcessorCoordinator(
         """Initialize the Vitafit Bluetooth processor coordinator."""
         address = entry.unique_id
         assert address is not None
-        self.weight_only = False
+        self.weight_only = True
         self.polling = False
         self._name = entry.title
         self._no_connectable_issue = False

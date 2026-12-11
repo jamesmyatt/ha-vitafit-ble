@@ -2,13 +2,15 @@
 
 Local Bluetooth integration for Vitafit smart scales, using the [vitafit-ble](https://github.com/jamesmyatt/vitafit-ble) library. It works with ESPHome Bluetooth proxies.
 
-Supported models:
+The integration connects to the scale and reads a weigh-in every time the scale wakes, except when the scale already has another Bluetooth connection, and for a cooldown period (60 s) after a successful weigh-in. Hence, the first weigh-in after waking the scale is usually read by Home Assistant (which also [sets the mode](#weight-only-mode)), but a repeat weigh-in within the cooldown isn't, which leaves it free for another device, such as the Vitafit app. See [How it works](#how-it-works).
+
+Unofficial; not affiliated with Vitafit.
+
+## Supported models
 
 - Vitafit VT701 body fat scale
 
 The library's [supported devices](https://vitafit-ble.readthedocs.io/en/latest/supported_devices.html) page has the details. To request another model, open an issue there.
-
-Unofficial; not affiliated with Vitafit.
 
 ## Sensors
 
@@ -33,11 +35,13 @@ The integration does not calculate body composition or assign readings to people
 
 ## Weight-only mode
 
-The **Weight-only mode** switch (under the device's configuration entities) does the same as the Vitafit app's "Weight Only Mode": the scale passes no current through the body, so impedance is not measured. The manual recommends it if you are pregnant or have a pacemaker or other internal device.
+The **Weight-only mode** switch (under the device's configuration entities) does the same as the Vitafit app's "Weight Only Mode": the scale passes no current through the body, so impedance is not measured. The manual recommends it if you are pregnant, have a pacemaker, or other internal device.
 
-- A change applies from the next weigh-in that Home Assistant reads.
-- The scale remembers the mode, so it also applies to weigh-ins when Home Assistant doesn't connect. Each connection from Home Assistant or the Vitafit app sets it again.
-- Home Assistant can't read the mode back from the scale, so if you change it in the Vitafit app, the switch won't show the change, and Home Assistant will set its own mode at the next weigh-in.
+- Default setting is "on" for new scales. Impedance isn't measured unless you turn it off.
+- The current setting applies to every Home Assistant weigh-in. A change applies from the next weigh-in that Home Assistant reads.
+- The mode can't be read from the scale, so Home Assistant and each app have their own independent setting.
+- The scale remembers the mode, so it applies to every weigh-in until Home Assistant or an app next connects.
+- The mode is set before the weight is read, so it's not possible to change the mode based on the weight.
 
 ## Requirements
 
@@ -59,16 +63,20 @@ For earlier versions, use [HACS](https://www.hacs.xyz/) or install manually in `
 
 ## Setup
 
-Step on the scale to wake it. Home Assistant discovers it and shows a notification: **Settings → Devices & services → Discovered → Vitafit**. You can also add it manually: **Add integration → Vitafit**.
+1. Step on the scale to wake it.
+2. Home Assistant discovers it and shows a notification: **Settings → Devices & services → Discovered → Vitafit**. You can also add it manually: **Add integration → Vitafit**.
+3. On the device page, under **Configuration**, check the **Weight-only mode** switch. It's on by default; leave it on if you are pregnant, have a pacemaker, or other internal device.
 
 ## How it works
 
-1. Stepping on the scale makes it advertise. The integration then connects through the nearest connectable adapter or proxy. If none can reach the scale, it raises a repair (see [Troubleshooting](#troubleshooting)).
-2. It waits up to 30 s for a stable weight.
-3. It acknowledges the weight.
-4. It waits up to 10 s for impedance, then disconnects.
+1. Stepping on the scale wakes it and makes it advertise.
+2. The integration then connects through the nearest connectable adapter or proxy. If none can reach the scale, it raises a repair (see [Troubleshooting](#troubleshooting)).
+3. It sets the measurement mode.
+4. It waits up to 30 s for a stable weight.
+5. It acknowledges the weight.
+6. It waits up to 10 s for impedance, then disconnects.
 
-Readings within 60 s of the previous connection are ignored, so a weigh-in is not read twice.
+Readings within the cooldown period (60 s) after the previous successful weigh-in are ignored, so a weigh-in is not read twice. This also leaves a window for another device or app to take a measurement. After a weigh-in that gives no weight, Home Assistant waits until the scale sleeps, then reads the next wake straight away.
 
 Weight and impedance keep the last weigh-in while the scale is asleep and after a Home Assistant restart. A weigh-in without a stable weight, or a failed connection, leaves them unchanged. Real-time weight is only available while connected, and signal strength only while the scale is advertising.
 
@@ -115,7 +123,7 @@ template:
 - **The scale isn't discovered:** step on it to wake it. It only advertises while it's awake. A Bluetooth adapter or proxy must be in range, and an ESPHome proxy needs `active: true`.
 - **The weight doesn't update:** stay on the scale until the weight is stable. Check that a connectable adapter or proxy is in range. If the Vitafit app is open nearby, it may connect to the scale first.
 - **A repair says the scale requires a connectable Bluetooth adapter or proxy:** Home Assistant can see the scale, but only through adapters or proxies that can't connect to it, so it can't read weigh-ins. Add an adapter or proxy that can connect, within range of the scale, or set `active: true` under `bluetooth_proxy` in your ESPHome proxy's configuration and install it. The repair clears at the next weigh-in that Home Assistant can read. Its details say which adapters and proxies can see the scale.
-- **Impedance is unknown:** stand barefoot on the four electrodes, and stay on until impedance is measured. Check that **Weight-only mode** is off.
+- **Impedance is unknown:** check that **Weight-only mode** is off (it's on by default). Stand barefoot on the four electrodes, and stay on until impedance is measured.
 - **Reporting a problem:** on the integration's page, choose **⋮ → Enable debug logging**, weigh in, then disable it to download the log. Attach the log and the diagnostics (**⋮ → Download diagnostics** on the same page) to an [issue](https://github.com/jamesmyatt/ha-vitafit-ble/issues).
 
 ## Removal
