@@ -49,9 +49,7 @@ rules:
       The only entity actions turn the weight-only switch on and off, which
       sets a flag and can't fail.
   config-entry-unloading: done
-  docs-configuration-parameters:
-    status: exempt
-    comment: The integration has no options flow.
+  docs-configuration-parameters: done
   docs-installation-parameters: done
   entity-unavailable:
     status: done

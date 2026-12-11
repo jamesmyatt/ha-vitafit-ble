@@ -2,6 +2,12 @@
 
 DOMAIN = "vitafit_ble"
 
+# Option: seconds after a weigh-in that gave a weight before polling again.
+CONF_POLL_INTERVAL = "poll_interval"
+DEFAULT_POLL_INTERVAL = 60
+MIN_POLL_INTERVAL = 5
+MAX_POLL_INTERVAL = 600
+
 # Sensor keys, part of the unique IDs.
 MASS = "mass"
 IMPEDANCE = "impedance"

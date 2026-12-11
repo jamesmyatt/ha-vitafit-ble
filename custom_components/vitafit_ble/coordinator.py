@@ -27,14 +27,20 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import DOMAIN, IMPEDANCE, MASS, REAL_TIME_WEIGHT, SIGNAL_STRENGTH
+from .const import (
+    CONF_POLL_INTERVAL,
+    DEFAULT_POLL_INTERVAL,
+    DOMAIN,
+    IMPEDANCE,
+    MASS,
+    REAL_TIME_WEIGHT,
+    SIGNAL_STRENGTH,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
 # The longest wait between the scale waking and the poll starting.
 FALLBACK_POLL_INTERVAL = timedelta(seconds=5)
-# Seconds after a weigh-in that gave a weight before polling again.
-POLL_INTERVAL = 60.0
 
 ISSUE_NO_CONNECTABLE_SCANNER = "no_connectable_scanner"
 # How long the scale must be awake with no connectable scanner before the issue
@@ -86,6 +92,7 @@ class VitafitActiveBluetoothProcessorCoordinator(
         assert address is not None
         self.weight_only = True
         self.polling = False
+        self._entry = entry
         self._name = entry.title
         self._no_connectable_issue_id = no_connectable_issue_id(entry.entry_id)
         self._no_connectable_issue = False
@@ -155,6 +162,14 @@ class VitafitActiveBluetoothProcessorCoordinator(
     ) -> VitafitDataUpdate:
         return _data_update({SIGNAL_STRENGTH: service_info.rssi})
 
+    @property
+    def poll_interval(self) -> float:
+        """Seconds after a weigh-in that gave a weight before polling again.
+
+        Read from the options at each check, so a change applies without a reload.
+        """
+        return float(self._entry.options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL))
+
     @callback
     def _async_needs_poll(
         self, service_info: BluetoothServiceInfoBleak, last_poll: float | None
@@ -173,8 +188,8 @@ class VitafitActiveBluetoothProcessorCoordinator(
                 return False
             cooling_down = False
         else:
-            # After a weigh-in that gave a weight, wait POLL_INTERVAL.
-            cooling_down = last_poll is not None and last_poll <= POLL_INTERVAL
+            # After a weigh-in that gave a weight, wait the poll interval.
+            cooling_down = last_poll is not None and last_poll <= self.poll_interval
         # Only poll if hass isn't stopping, no poll is running, a poll is due,
         # and a connectable adapter or proxy can reach the scale.
         if self.hass.is_stopping or self.polling or cooling_down or not scale_awake:
