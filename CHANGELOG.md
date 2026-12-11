@@ -10,6 +10,10 @@ and this project adheres to
 
 ## [0.6.0] - 2026-12-11
 
+### Added
+
+- Available from the Marketplace's default catalog.
+
 ### Changed
 
 - **Behaviour change:** weight-only mode is now "on" by default for new scales, since this is safer. Existing scales keep their setting.
