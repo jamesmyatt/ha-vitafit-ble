@@ -21,6 +21,18 @@
       }
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "poll_interval": "Cooldown after a weigh-in"
+        },
+        "data_description": {
+          "poll_interval": "After a weigh-in that gave a weight, the scale isn't read again for this long, so the same weigh-in isn't read twice."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "impedance": {

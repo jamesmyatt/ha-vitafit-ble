@@ -8,6 +8,10 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Option for the cooldown after a weigh-in (default 60 s, as before).
+
 ## [0.6.0] - 2026-12-11
 
 ### Added

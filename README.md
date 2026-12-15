@@ -2,7 +2,7 @@
 
 Local Bluetooth integration for Vitafit smart scales, using the [vitafit-ble](https://github.com/jamesmyatt/vitafit-ble) library. It works with ESPHome Bluetooth proxies.
 
-The integration connects to the scale and reads a weigh-in every time the scale wakes, except when the scale already has another Bluetooth connection, and for a cooldown period (60 s) after a successful weigh-in. Hence, the first weigh-in after waking the scale is usually read by Home Assistant (which also [sets the mode](#weight-only-mode)), but a repeat weigh-in within the cooldown isn't, which leaves it free for another device, such as the Vitafit app. See [How it works](#how-it-works).
+The integration connects to the scale and reads a weigh-in every time the scale wakes, except when the scale already has another Bluetooth connection, and for a [cooldown](#options) (60 s by default) after a successful weigh-in. Hence, the first weigh-in after waking the scale is usually read by Home Assistant (which also [sets the mode](#weight-only-mode)), but a repeat weigh-in within the cooldown isn't, which leaves it free for another device, such as the Vitafit app. See [How it works](#how-it-works).
 
 Unofficial; not affiliated with Vitafit.
 
@@ -43,6 +43,14 @@ The **Weight-only mode** switch (under the device's configuration entities) does
 - The scale remembers the mode, so it applies to every weigh-in until Home Assistant or an app next connects.
 - The mode is set before the weight is read, so it's not possible to change the mode based on the weight.
 
+## Options
+
+To change these, go to **Settings → Devices & services → Vitafit**, then select **Configure** (the cog) on the scale. A change applies from the scale's next wake, without a restart.
+
+| Option                    | Default | Notes                                                                                                                         |
+| ------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Cooldown after a weigh-in | 60 s    | 5 to 600 s. After a weigh-in that gave a weight, the scale isn't read again for this long. See [How it works](#how-it-works). |
+
 ## Requirements
 
 - Home Assistant 2026.9 or later.
@@ -76,7 +84,7 @@ For earlier versions, use [HACS](https://www.hacs.xyz/) or install manually in `
 5. It acknowledges the weight.
 6. It waits up to 10 s for impedance, then disconnects.
 
-Readings within the cooldown period (60 s) after the previous successful weigh-in are ignored, so a weigh-in is not read twice. This also leaves a window for another device or app to take a measurement. After a weigh-in that gives no weight, Home Assistant waits until the scale sleeps, then reads the next wake straight away.
+Readings within the [cooldown](#options) (60 s by default) after the previous successful weigh-in are ignored, so a weigh-in is not read twice. This also leaves a window for another device or app to take a measurement. After a weigh-in that gives no weight, Home Assistant waits until the scale sleeps, then reads the next wake straight away.
 
 Weight and impedance keep the last weigh-in while the scale is asleep and after a Home Assistant restart. A weigh-in without a stable weight, or a failed connection, leaves them unchanged. Real-time weight is only available while connected, and signal strength only while the scale is advertising.
 
@@ -116,7 +124,7 @@ template:
 ## Known limitations
 
 - Weight is always reported in kg. The scale keeps whichever display unit it is set to (kg, lb or st).
-- Two weigh-ins less than 60 s apart: only the first is read.
+- Two weigh-ins within the [cooldown](#options) (60 s by default): only the first is read. Lower the cooldown to read both.
 
 ## Troubleshooting
 

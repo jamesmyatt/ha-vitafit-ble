@@ -6,11 +6,15 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.vitafit_ble.const import DOMAIN
+from custom_components.vitafit_ble.const import (
+    CONF_POLL_INTERVAL,
+    DEFAULT_POLL_INTERVAL,
+    DOMAIN,
+)
 from homeassistant import config_entries
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, InvalidData
 
 from . import ADDRESS, NOT_VITAFIT_SERVICE_INFO, VITAFIT_SERVICE_INFO
 
@@ -142,3 +146,31 @@ async def test_user_setup_replaces_discovery(hass: HomeAssistant) -> None:
         )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert not hass.config_entries.flow.async_progress(DOMAIN)
+
+
+async def test_options(hass: HomeAssistant) -> None:
+    """Test setting the cooldown, which applies without a reload."""
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDRESS)
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "init"
+    [key] = result["data_schema"].schema
+    assert key.default() == DEFAULT_POLL_INTERVAL
+
+    # Too short to stop the same weigh-in being read twice.
+    with pytest.raises(InvalidData):
+        await hass.config_entries.options.async_configure(
+            result["flow_id"], user_input={CONF_POLL_INTERVAL: 0}
+        )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={CONF_POLL_INTERVAL: 15.0}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options == {CONF_POLL_INTERVAL: 15}
+
+    # The form then suggests the saved value.
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    [key] = result["data_schema"].schema
+    assert key.description == {"suggested_value": 15}

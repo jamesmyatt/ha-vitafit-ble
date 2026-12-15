@@ -1,6 +1,7 @@
 """Test the Vitafit sensors."""
 
 from datetime import timedelta
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 from bleak import BleakError
@@ -13,7 +14,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 from vitafit_ble.const import ADVERTISEMENT_MAX_AGE, MANUFACTURER
 
-from custom_components.vitafit_ble.const import DOMAIN
+from custom_components.vitafit_ble.const import CONF_POLL_INTERVAL, DOMAIN
 from custom_components.vitafit_ble.coordinator import FALLBACK_POLL_INTERVAL
 from homeassistant.components.bluetooth.active_update_processor import (
     POLL_DEFAULT_COOLDOWN,
@@ -38,9 +39,11 @@ from . import ADDRESS, inject_service_info, make_service_info
 from .conftest import FakeScaleClient
 
 
-async def _async_setup(hass: HomeAssistant) -> MockConfigEntry:
+async def _async_setup(
+    hass: HomeAssistant, options: dict[str, Any] | None = None
+) -> MockConfigEntry:
     entry = MockConfigEntry(
-        domain=DOMAIN, unique_id=ADDRESS, title="Vitafit VT701 AA60"
+        domain=DOMAIN, unique_id=ADDRESS, title="Vitafit VT701 AA60", options=options
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -158,14 +161,14 @@ async def test_failed_poll_waits_for_next_wake(
     # Not again in the same wake, nor while asleep.
     assert not entry.runtime_data.needs_poll(make_service_info())
     assert not _needs_poll_while_asleep(entry)
-    # At the next wake, well within POLL_INTERVAL, without the cooldown.
+    # At the next wake, well within the cooldown, without it.
     assert entry.runtime_data.needs_poll(make_service_info())
 
 
 async def test_successful_poll_keeps_cooldown(
     hass: HomeAssistant, mock_scale: FakeScaleClient
 ) -> None:
-    """After a weigh-in with a weight, the next wake within POLL_INTERVAL waits."""
+    """After a weigh-in with a weight, the next wake within the cooldown waits."""
     entry = await _async_setup(hass)
     inject_service_info(hass, make_service_info())
     await hass.async_block_till_done(wait_background_tasks=True)
@@ -174,6 +177,27 @@ async def test_successful_poll_keeps_cooldown(
     assert not entry.runtime_data.needs_poll(make_service_info())
     assert not _needs_poll_while_asleep(entry)
     assert not entry.runtime_data.needs_poll(make_service_info())
+
+
+async def test_cooldown_option(
+    hass: HomeAssistant, mock_scale: FakeScaleClient
+) -> None:
+    """The cooldown comes from the options, and a change applies at once."""
+    entry = await _async_setup(hass, {CONF_POLL_INTERVAL: 10})
+    coordinator = entry.runtime_data
+    # Record the weigh-in as 30 s ago: past this cooldown, within the default.
+    with patch(
+        "homeassistant.components.bluetooth.active_update_processor"
+        ".monotonic_time_coarse",
+        return_value=monotonic_time_coarse() - 30,
+    ):
+        inject_service_info(hass, make_service_info())
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert _state(hass, WEIGHT) == "87.35"
+    assert coordinator.needs_poll(make_service_info())
+
+    hass.config_entries.async_update_entry(entry, options={CONF_POLL_INTERVAL: 60})
+    assert not coordinator.needs_poll(make_service_info())
 
 
 @pytest.mark.parametrize(
@@ -317,7 +341,7 @@ async def test_repeat_weigh_in_polled_by_timer(
 ) -> None:
     """A weigh-in whose advertisement repeats the last one is polled by the timer."""
     await _async_setup(hass)
-    # Record the first poll as two minutes ago, more than POLL_INTERVAL.
+    # Record the first poll as two minutes ago, more than the cooldown.
     with patch(
         "homeassistant.components.bluetooth.active_update_processor"
         ".monotonic_time_coarse",
