@@ -44,7 +44,7 @@ mypy custom_components
 pytest --cov=custom_components.vitafit_ble --cov-report=term-missing
 ```
 
-Requirements files: `common` (pip, CI only), `lint` (pre-commit), `dev` (+ `colorlog`, `homeassistant`, `vitafit-ble`), `test` (+ mypy, the test harness, and `aiousbwatcher` and `serialx`, which the `bluetooth` integration needs through `usb`). `pyproject.toml` only holds the pytest and mypy config.
+Requirements files: `common` (pip, CI only), `lint` (pre-commit), `dev` (+ `colorlog`, `homeassistant`, `vitafit-ble`), `test` (+ mypy, the test harness, and `aiousbwatcher` and `serialx`, which the `bluetooth` integration needs through `usb`, and `habluetooth`, which the harness patches). `pyproject.toml` only holds the pytest and mypy config.
 
 CI: `test.yml` (mypy and pytest), `validate.yml` (hassfest on HA dev, and HACS), `zizmor.yml` (workflow security analysis, reported in GitHub code scanning, so findings don't fail the run), and pre-commit.ci (configured in `.pre-commit-config.yaml`). Mypy isn't a pre-commit hook, because it needs `homeassistant` installed.
 
@@ -55,7 +55,7 @@ Bluetooth in `scripts/develop` needs an ESPHome proxy, because neither WSL nor t
 Keep these on the minimum HA version (2026.9.4) and update them together, by hand, when the owner raises it:
 
 - `homeassistant` and the test harness (`pytest-homeassistant-custom-component` 0.13.367)
-- core's ruff (0.16.3, a local hook in `.pre-commit-config.yaml`), mypy (2.3.1) and colorlog (6.10.1), plus `aiousbwatcher` and `serialx`
+- core's ruff (0.16.3, a local hook in `.pre-commit-config.yaml`), mypy (2.3.1) and colorlog (6.10.1), plus `aiousbwatcher`, `serialx` and `habluetooth`
 - `hacs.json`'s `homeassistant`, as the `.0` release (2026.9.0), so every 2026.9.x can install it
 - `.ruff.toml`, copied from core's `[tool.ruff.lint]`. Its only local additions are `target-version`, `custom_components` as first-party, and a `TID251` ignore for `tests/**`. Don't tune it.
 

@@ -27,6 +27,7 @@
       "matchPackageNames": [
         "aiousbwatcher",
         "colorlog",
+        "habluetooth",
         "mypy",
         "pytest-homeassistant-custom-component",
         "serialx"
