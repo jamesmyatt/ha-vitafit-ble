@@ -2,5 +2,7 @@
 # Requirements of the usb integration, which bluetooth depends on.
 aiousbwatcher==1.1.2
 serialx==1.11.0
+# Requirement of the bluetooth integration, which the test harness patches.
+habluetooth==6.26.11
 mypy==2.3.1
 pytest-homeassistant-custom-component==0.13.367
